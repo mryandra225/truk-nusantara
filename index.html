@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Truk Nusantara — Ekspedisi Kebangkitan</title>
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#131a33; --card:rgba(255,255,255,.055); --cardb:rgba(255,255,255,.09);
+    --text:#e8edf7; --muted:#8b96ad; --green:#34d399; --red:#f87171; --amber:#fbbf24;
+    --blue:#38bdf8; --violet:#a78bfa; --pink:#f472b6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:#0b1020}
+  body{
+    background:radial-gradient(1200px 500px at 50% -80px,#1e3a8a55,transparent),
+               radial-gradient(800px 400px at 110% 110%,#7c3aed33,transparent),
+               var(--bg);
+    color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:86px; user-select:none;
+  }
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky; top:0; z-index:20; overflow:hidden;
+    background:linear-gradient(135deg,#0c4a6e 0%,#1e3a8a 55%,#4c1d95 100%);
+    padding:14px 16px 13px; border-radius:0 0 22px 22px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  header::before{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:4px;
+    background:repeating-linear-gradient(90deg,#fbbf24 0 22px,#1e293b 22px 44px);
+    animation:road 1.2s linear infinite; opacity:.85;
+  }
+  @keyframes road{to{transform:translateX(-44px)}}
+  .hdr-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px}
+  .logo{font-weight:800; font-size:16px; letter-spacing:.4px; text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .rankpill{font-size:11px; font-weight:700; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); padding:4px 10px; border-radius:20px}
+  .hdr-mid{display:flex; justify-content:space-between; align-items:flex-end}
+  .money{font-size:25px; font-weight:800; color:#6ee7b7; text-shadow:0 2px 10px rgba(52,211,153,.3)}
+  .clock{font-size:12px; color:#bae6fd; text-align:right}
+  .hdr-bar{display:flex; gap:8px; margin-top:9px; font-size:11px}
+  .pill{background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.12); padding:4px 9px; border-radius:9px; white-space:nowrap}
+  .pill b{color:#fff}
+  /* ---------- LAYOUT ---------- */
+  main{padding:13px 13px 8px}
+  .card{
+    background:var(--card); border:1px solid var(--cardb); border-radius:16px;
+    padding:13px; margin-bottom:11px; backdrop-filter:blur(6px);
+    box-shadow:0 4px 18px rgba(0,0,0,.25);
+  }
+  .card h3{font-size:14.5px; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; gap:6px}
+  .sub{color:var(--muted); font-size:11.5px}
+  .row{display:flex; justify-content:space-between; font-size:12.5px; margin:5px 0; color:var(--muted); gap:8px}
+  .row span{flex-shrink:0}
+  .row b{color:var(--text); font-weight:600; text-align:right}
+  .btn{
+    display:block; width:100%; border:none; border-radius:12px; padding:11px;
+    font-size:13.5px; font-weight:700; cursor:pointer; margin-top:9px; color:#04110c;
+    background:linear-gradient(135deg,#34d399,#059669); box-shadow:0 4px 14px rgba(52,211,153,.25);
+    transition:transform .1s, filter .15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.blue{background:linear-gradient(135deg,#38bdf8,#0369a1); color:#fff; box-shadow:0 4px 14px rgba(56,189,248,.25)}
+  .btn.amber{background:linear-gradient(135deg,#fbbf24,#d97706); color:#1c1204; box-shadow:0 4px 14px rgba(251,191,36,.25)}
+  .btn.red{background:linear-gradient(135deg,#f87171,#b91c1c); color:#fff; box-shadow:0 4px 14px rgba(248,113,113,.25)}
+  .btn.violet{background:linear-gradient(135deg,#a78bfa,#6d28d9); color:#fff; box-shadow:0 4px 14px rgba(167,139,250,.25)}
+  .btn:disabled{background:#334155; color:#7c889c; box-shadow:none; cursor:not-allowed}
+  .btn.small{width:auto; display:inline-block; padding:7px 12px; font-size:11.5px; margin:4px 4px 0 0}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .statbox{background:rgba(0,0,0,.25); border-radius:11px; padding:9px}
+  .statbox .lbl{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  .statbox .val{font-size:15px; font-weight:700; margin-top:2px}
+  .badge{font-size:10px; padding:2.5px 7px; border-radius:7px; font-weight:800; display:inline-block}
+  .ok{background:#052e16; color:#4ade80} .warn{background:#451a03; color:#fbbf24}
+  .bad{background:#450a0a; color:#fca5a5} .info{background:#0c2a4d; color:#7dd3fc}
+  .vio{background:#2e1065; color:#c4b5fd}
+  .cargo-ic{font-size:22px; vertical-align:middle; margin-right:4px}
+  .progress{height:9px; background:rgba(0,0,0,.35); border-radius:5px; overflow:hidden; margin:8px 0 2px}
+  .progress>div{height:100%; border-radius:5px; background:repeating-linear-gradient(45deg,#34d399 0 10px,#10b981 10px 20px); background-size:28px 28px; transition:width .4s linear; animation:stripes 1s linear infinite}
+  @keyframes stripes{to{background-position:28px 0}}
+  .empty{text-align:center; color:var(--muted); font-size:12.5px; padding:26px 10px}
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px;
+    background:rgba(10,15,30,.92); backdrop-filter:blur(12px);
+    display:flex; border-top:1px solid rgba(255,255,255,.09); z-index:20;
+    border-radius:18px 18px 0 0;
+  }
+  nav button{flex:1; background:none; border:none; color:var(--muted); padding:10px 0 13px; font-size:10.5px; font-weight:700; cursor:pointer}
+  nav button.active{color:#38bdf8; text-shadow:0 0 14px rgba(56,189,248,.8)}
+  nav button .ic{display:block; font-size:19px; margin-bottom:2px; filter:grayscale(.4)}
+  nav button.active .ic{filter:none}
+  /* ---------- MAP ---------- */
+  #mapwrap{background:linear-gradient(180deg,#0a1a3a,#132a4d); border-radius:16px; border:1px solid #1e4d7a; overflow:hidden; margin-bottom:11px}
+  #mapwrap svg{display:block; width:100%}
+  .maplegend{display:flex; gap:10px; font-size:10px; color:#9db8d9; padding:8px 12px; border-top:1px solid #1e4d7a; flex-wrap:wrap}
+  .mappoint{cursor:default}
+  .pulse{animation:pulse 1.6s ease-out infinite; transform-origin:center}
+  @keyframes pulse{0%{opacity:.9} 70%{opacity:.15} 100%{opacity:0}}
+  /* ---------- TOAST / MODAL ---------- */
+  #toast{position:fixed; top:72px; left:50%; transform:translateX(-50%); z-index:99; opacity:0; transition:opacity .3s; pointer-events:none; width:90%; max-width:430px; text-align:center}
+  #toast div{display:inline-block; background:#052e16; color:#6ee7b7; border:1px solid #14532d; padding:9px 16px; border-radius:12px; font-size:12.5px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #toast.show{opacity:1}
+  #toast.bad div{background:#450a0a; color:#fca5a5; border-color:#7f1d1d}
+  #modal{position:fixed; inset:0; background:rgba(5,8,18,.75); backdrop-filter:blur(4px); z-index:50; display:none; align-items:flex-end; justify-content:center}
+  #modal.open{display:flex}
+  #modal .sheet{background:#141d38; border:1px solid #2c3d63; border-radius:22px 22px 0 0; width:100%; max-width:480px; max-height:82vh; overflow-y:auto; padding:16px; animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(40px); opacity:.4}}
+  .sheet h3{font-size:15px; margin-bottom:10px; display:flex; justify-content:space-between}
+  .sheet .close{background:none; border:none; color:var(--muted); font-size:20px; cursor:pointer}
+  .trucksel{border:1px solid #2c3d63; border-radius:13px; padding:11px; margin-bottom:9px; cursor:pointer; background:rgba(255,255,255,.03)}
+  .trucksel:active{background:rgba(56,189,248,.12)}
+  .trucksel.dis{opacity:.45; cursor:not-allowed}
+  .logitem{font-size:12px; color:var(--muted); padding:6px 0; border-bottom:1px solid rgba(255,255,255,.05)}
+  .tabbar{display:flex; gap:6px; margin-bottom:11px; overflow-x:auto; padding-bottom:2px}
+  .tabbar button{flex-shrink:0; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:var(--muted); font-size:11px; font-weight:700; padding:6px 12px; border-radius:20px; cursor:pointer}
+  .tabbar button.on{background:linear-gradient(135deg,#38bdf8,#0369a1); color:#fff; border-color:transparent}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <div class="logo">🚚 <span id="companyName">Ekspedisi Nusantara</span></div>
+    <div class="rankpill" id="rank">Pengusaha Pemula</div>
+  </div>
+  <div class="hdr-mid">
+    <div class="money">Rp <span id="money">0</span></div>
+    <div class="clock">Hari <span id="day">1</span> · <span id="clock">06:00</span><br><span class="sub" style="color:#bae6fd">⭐ <span id="rep">0</span> rep · 🏦 <span id="ipo">0</span> IPO</span></div>
+  </div>
+  <div class="hdr-bar">
+    <div class="pill">🚛 Armada: <b id="p-trucks">1</b></div>
+    <div class="pill">👷 Sopir: <b id="p-drv">1</b></div>
+    <div class="pill">📍 <b id="p-loc">—</b></div>
+  </div>
+</header>
+<main id="view"></main>
+<div id="toast"><div></div></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<nav>
+  <button data-tab="kontrak" class="active"><span class="ic">📄</span>Kontrak</button>
+  <button data-tab="armada"><span class="ic">🚛</span>Armada</button>
+  <button data-tab="pasar"><span class="ic">🏬</span>Pasar</button>
+  <button data-tab="peta"><span class="ic">🗺️</span>Peta</button>
+  <button data-tab="info"><span class="ic">ℹ️</span>Kantor</button>
+</nav>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+const CITIES = {
+  jakarta:{n:"Jakarta",x:173.5,y:197.7,isl:"jawa",ldx:0,ldy:-9,la:"middle",sn:"Jakarta"},
+  bandung:{n:"Bandung",x:183.4,y:207.0,isl:"jawa",ldx:-9,ldy:3,la:"end",sn:"Bandung"},
+  semarang:{n:"Semarang",x:220.0,y:207.6,isl:"jawa",ldx:0,ldy:-9,la:"middle",sn:"Semarang"},
+  yogya:{n:"Yogyakarta",x:219.3,y:218.4,isl:"jawa",ldx:0,ldy:15,la:"middle",sn:"Yogya"},
+  surabaya:{n:"Surabaya",x:250.2,y:211.2,isl:"jawa",ldx:8,ldy:0,la:"start",sn:"Surabaya"},
+  malang:{n:"Malang",x:248.6,y:220.7,isl:"jawa",ldx:0,ldy:15,la:"middle",sn:"Malang"},
+  banyuwangi:{n:"Banyuwangi",x:271.2,y:223.9,isl:"jawa",ldx:-10,ldy:9,la:"end",sn:"Banyuwangi"},
+  denpasar:{n:"Denpasar",x:282.2,y:229.4,isl:"bali",ldx:9,ldy:9,la:"start",sn:"Denpasar"},
+  palembang:{n:"Palembang",x:146.2,y:155.7,isl:"sumatra",ldx:0,ldy:14,la:"middle",sn:"Palembang"},
+  lampung:{n:"Bandar Lampung",x:152.9,y:187.6,isl:"sumatra",ldx:0,ldy:15,la:"middle",sn:"Lampung"},
+  jambi:{n:"Jambi",x:131.4,y:137.9,isl:"sumatra",ldx:-7,ldy:-7,la:"end",sn:"Jambi"},
+  pekanbaru:{n:"Pekanbaru",x:103.4,y:110.1,isl:"sumatra",ldx:-7,ldy:-7,la:"end",sn:"Pekanbaru"},
+  medan:{n:"Medan",x:67.2,y:70.3,isl:"sumatra",ldx:0,ldy:-9,la:"middle",sn:"Medan"},
+  padang:{n:"Padang",x:89.2,y:129.3,isl:"sumatra",ldx:-9,ldy:3,la:"end",sn:"Padang"},
+  bengkulu:{n:"Bengkulu",x:114.9,y:166.4,isl:"sumatra",ldx:-9,ldy:3,la:"end",sn:"Bengkulu"},
+  pontianak:{n:"Pontianak",x:205.9,y:117.0,isl:"kalimantan",ldx:0,ldy:-9,la:"middle",sn:"Pontianak"},
+  banjarmasin:{n:"Banjarmasin",x:274.2,y:160.2,isl:"kalimantan",ldx:0,ldy:14,la:"middle",sn:"Banjarm."},
+  balikpapan:{n:"Balikpapan",x:303.3,y:133.1,isl:"kalimantan",ldx:8,ldy:0,la:"start",sn:"Balikpapan"},
+  makassar:{n:"Makassar",x:337.1,y:183.8,isl:"sulawesi",ldx:0,ldy:14,la:"middle",sn:"Makassar"},
+  manado:{n:"Manado",x:407.5,y:97.6,isl:"sulawesi",ldx:0,ldy:-9,la:"middle",sn:"Manado"},
+};
+const BODIES = {
+  wingbox:{n:"Wingbox",mult:1.0,ic:"📦"},
+  bak:{n:"Bak Terbuka",mult:0.8,ic:"🪵"},
+  tangki:{n:"Tangki",mult:1.2,ic:"🛢️"},
+  kontainer:{n:"Kontainer",mult:1.1,ic:"🚢"},
+  pendingin:{n:"Pendingin",mult:1.35,ic:"❄️"},
+  lowbed:{n:"Lowbed",mult:1.4,ic:"🏗️"},
+};
+const MODELS = [
+  {id:"hino300",n:"Hino 300 Dutro",brand:"Hino",cls:"light",color:"#1e5aa8",cap:4000,price:260e6,eff:4.2,speed:65,tank:150,used:true},
+  {id:"isunqr", n:"Isuzu NQR",brand:"Isuzu",cls:"light",color:"#d97706",cap:5500,price:350e6,eff:4.0,speed:64,tank:160,used:true},
+  {id:"fusofm", n:"Fuso FM 515",brand:"Mitsubishi Fuso",cls:"med",color:"#dc2626",cap:10000,price:540e6,eff:3.4,speed:62,tank:220,used:true},
+  {id:"hinofm", n:"Hino 500 FM",brand:"Hino",cls:"med",color:"#1d4ed8",cap:12000,price:810e6,eff:3.0,speed:64,tank:240},
+  {id:"isufvr", n:"Isuzu FVR",brand:"Isuzu",cls:"med",color:"#e2e8f0",cap:10000,price:740e6,eff:3.6,speed:63,tank:220},
+  {id:"udquester",n:"UD Quester",brand:"UD Trucks",cls:"med",color:"#7f1d1d",cap:13000,price:880e6,eff:3.1,speed:66,tank:250},
+  {id:"sinotruk",n:"Sinotruk Howo",brand:"Sinotruk",cls:"hvy",color:"#ea580c",cap:16000,price:1.1e9,eff:2.9,speed:68,tank:285},
+  {id:"fusogreat",n:"Fuso Super Great",brand:"Mitsubishi Fuso",cls:"hvy",color:"#b91c1c",cap:16000,price:1.15e9,eff:2.9,speed:68,tank:280},
+  {id:"isugiga",n:"Isuzu Giga",brand:"Isuzu",cls:"hvy",color:"#94a3b8",cap:17000,price:1.3e9,eff:2.85,speed:69,tank:290},
+  {id:"faw",n:"FAW Jiefang J7",brand:"FAW",cls:"hvy",color:"#c2410c",cap:18000,price:1.35e9,eff:2.8,speed:70,tank:295},
+  {id:"udquon",n:"UD Quon",brand:"UD Trucks",cls:"hvy",color:"#9f1239",cap:17000,price:1.25e9,eff:2.85,speed:70,tank:290},
+  {id:"iveco",n:"Iveco S-Way",brand:"Iveco",cls:"hvy",color:"#0e7490",cap:21000,price:1.8e9,eff:2.75,speed:76,tank:300},
+  {id:"daf",n:"DAF XF",brand:"DAF",cls:"hvy",color:"#166534",cap:20000,price:1.7e9,eff:2.75,speed:76,tank:300},
+  {id:"scania",n:"Scania R450",brand:"Scania",cls:"hvy",color:"#2563eb",cap:20000,price:1.9e9,eff:2.8,speed:78,tank:300},
+  {id:"man",n:"MAN TGX 26",brand:"MAN",cls:"hvy",color:"#78350f",cap:22000,price:2.1e9,eff:2.7,speed:77,tank:300},
+  {id:"actros",n:"Mercedes Actros",brand:"Mercedes-Benz",cls:"hvy",color:"#64748b",cap:23000,price:2.4e9,eff:2.65,speed:79,tank:310},
+  {id:"volvo",n:"Volvo FH16",brand:"Volvo",cls:"hvy",color:"#1e3a8a",cap:24000,price:2.5e9,eff:2.6,speed:80,tank:320},
+];
+const CARGO = [
+  {n:"Sembako",ic:"🍚",rate:2800,bodies:["bak","wingbox"]},
+  {n:"Minuman Kemasan",ic:"🥤",rate:3000,bodies:["wingbox"]},
+  {n:"Keramik",ic:"🧱",rate:2900,bodies:["bak","wingbox"]},
+  {n:"Panel Surya",ic:"🔆",rate:3600,bodies:["wingbox","lowbed"]},
+  {n:"Bahan Bangunan",ic:"🪨",rate:2600,bodies:["bak","lowbed"]},
+  {n:"Elektronik",ic:"📺",rate:4000,bodies:["kontainer","wingbox"]},
+  {n:"Pakaian",ic:"👕",rate:3000,bodies:["wingbox","kontainer"]},
+  {n:"Gulungan Kertas",ic:"🧻",rate:2700,bodies:["wingbox","bak"]},
+  {n:"Pakan Ternak",ic:"🌾",rate:2400,bodies:["bak","wingbox"]},
+  {n:"Suku Cadang",ic:"⚙️",rate:3800,bodies:["kontainer","lowbed"]},
+  {n:"Minyak Goreng",ic:"🍳",rate:3200,bodies:["tangki"]},
+  {n:"Air Bersih",ic:"💧",rate:1800,bodies:["tangki"]},
+  {n:"Kimia Cair",ic:"☣️",rate:4800,bodies:["tangki"],risk:true},
+  {n:"Udang Beku",ic:"🦐",rate:5200,bodies:["pendingin"]},
+  {n:"Daging Dingin",ic:"🥩",rate:5000,bodies:["pendingin"]},
+  {n:"Vaksin",ic:"💉",rate:6500,bodies:["pendingin"],risk:true},
+  {n:"Alat Proyek",ic:"🚧",rate:4200,bodies:["lowbed"]},
+  {n:"Forklift",ic:"🚜",rate:4600,bodies:["lowbed"]},
+  {n:"Crawler Crane",ic:"🏗️",rate:6000,bodies:["lowbed"],risk:true},
+  {n:"Mesin Aspal",ic:"🛤️",rate:5000,bodies:["lowbed"]},
+];
+const DRIVER_POOL = ["Pak Budi","Pak Slamet","Pak Joko","Bu Sari","Pak Darto","Pak Wawan","Pak Herman","Bu Ratna","Pak Yusuf","Pak Karta","Pak Soleh","Bu Wati","Pak Guntur","Pak Rizky","Bu Mega","Pak Teguh"];
+const RANKS = [[0,"Pengusaha Pemula"],[25,"Ekspedisir Kecil"],[75,"Ekspedisi Regional"],[200,"Armada Nasional"],[500,"Raja Logistik Nusantara"]];
+const FUEL_PRICE=6650, TOLL_PER_KM=350, FERRY_COST=1500000, FERRY_HOURS=6;
+const HIRE_COST=5000000, SERVICE_PER_PT=380000;
+const fmt=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const fmtK=n=>n>=1e9?(n/1e9).toFixed(2).replace(".",",")+" M":n>=1e6?(n/1e6).toFixed(1).replace(".",",")+" jt":Math.round(n/1e3)+" rb";
+
+/* ============ GAMBAR TRUK (SVG) ============ */
+function shade(hex,f){ // f<1 gelap, f>1 terang
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function truckSVG(mid,body,w){
+  const m=modelOf(mid), c=m.color||"#2563eb", cd=shade(c,.65), cl=shade(c,1.45);
+  const light=m.cls==="light", med=m.cls==="med";
+  const cabW=light?26:(med?28:30), cabX=8, bodyX=cabX+cabW+4, bodyR=134;
+  let s="<svg viewBox='0 0 140 64' width='"+(w||132)+"' xmlns='http://www.w3.org/2000/svg'>";
+  // bayangan
+  s+="<ellipse cx='70' cy='58' rx='64' ry='3.5' fill='#000' opacity='.25'/>";
+  // sasis
+  s+="<rect x='"+cabX+"' y='42' width='128' height='4' rx='2' fill='#334155'/>";
+  // roda
+  const wy=50, wr=light?6:7, hubs=[cabX+14, bodyX+12, light?bodyX+40:(bodyX+52)];
+  if(!light)hubs.push(bodyX+(light?40:78));
+  for(let i=0;i<hubs.length;i++){
+    const hx=hubs[i];
+    s+="<circle cx='"+hx+"' cy='"+wy+"' r='"+wr+"' fill='#0f172a' stroke='#475569' stroke-width='1.2'/>";
+    s+="<circle cx='"+hx+"' cy='"+wy+"' r='"+(wr-3)+"' fill='#94a3b8'/>";
+  }
+  // kabin
+  s+="<path d='M"+cabX+",18 q0,-4 4,-4 l"+(cabW-8)+",0 q4,0 4,4 l1,7 q4,2 3,6 l-1,11 q0,4 -4,4 l-"+cabW+",0 q-4,0 -4,-4 z' fill='"+c+"' stroke='"+cd+"' stroke-width='1'/>";
+  // jendela
+  s+="<rect x='"+(cabX+4)+"' y='20' width='14' height='8' rx='2' fill='#bae6fd' stroke='"+cd+"' stroke-width='.8'/>";
+  // gril & lampu
+  s+="<rect x='"+(cabX+2)+"' y='38' width='"+(cabW-4)+"' height='3' rx='1.5' fill='"+cl+"'/>";
+  s+="<circle cx='"+(cabX+3.5)+"' cy='41' r='1.6' fill='#fde68a'/>";
+  if(!light) s+="<rect x='"+(cabX+cabW-6)+"' y='10' width='3' height='10' rx='1.5' fill='#64748b'/>"; // knalpot
+  // bodi
+  const bx=bodyX,bw=bodyR-bodyX;
+  if(body==="wingbox"){
+    s+="<rect x='"+bx+"' y='14' width='"+bw+"' height='32' rx='3' fill='#e2e8f0' stroke='#94a3b8' stroke-width='1'/>";
+    s+="<rect x='"+bx+"' y='14' width='"+bw+"' height='6' rx='3' fill='"+cl+"'/>";
+    s+="<rect x='"+bx+"' y='40' width='"+bw+"' height='6' fill='#cbd5e1'/>";
+    for(let i=1;i<=3;i++) s+="<line x1='"+(bx+bw*i/4)+"' y1='20' x2='"+(bx+bw*i/4)+"' y2='40' stroke='#94a3b8' stroke-width='.8'/>";
+    s+="<rect x='"+(bx+bw*0.72)+"' y='20' width='2.5' height='20' fill='#64748b'/>";
+  } else if(body==="bak"){
+    s+="<rect x='"+bx+"' y='34' width='"+bw+"' height='8' rx='1.5' fill='#475569'/>";
+    s+="<rect x='"+(bx+3)+"' y='22' width='20' height='12' rx='1' fill='#a16207'/>";
+    s+="<rect x='"+(bx+26)+"' y='26' width='16' height='8' rx='1' fill='#854d0e'/>";
+    s+="<rect x='"+(bx+46)+"' y='23' width='22' height='11' rx='1' fill='#b45309'/>";
+    s+="<rect x='"+(bx+72)+"' y='27' width='14' height='7' rx='1' fill='#92400e'/>";
+    s+="<rect x='"+bx+"' y='20' width='"+bw+"' height='2' fill='#334155'/>";
+  } else if(body==="tangki"){
+    s+="<rect x='"+(bx+4)+"' y='18' width='"+(bw-8)+"' height='26' rx='13' fill='#94a3b8' stroke='#475569' stroke-width='1.2'/>";
+    s+="<rect x='"+(bx+4)+"' y='24' width='"+(bw-8)+"' height='4' rx='2' fill='#cbd5e1' opacity='.8'/>";
+    s+="<line x1='"+(bx+bw*0.35)+"' y1='18' x2='"+(bx+bw*0.35)+"' y2='44' stroke='#475569' stroke-width='1.5'/>";
+    s+="<line x1='"+(bx+bw*0.68)+"' y1='18' x2='"+(bx+bw*0.68)+"' y2='44' stroke='#475569' stroke-width='1.5'/>";
+    s+="<circle cx='"+(bx+bw*0.52)+"' cy='22' r='2.5' fill='#334155'/>";
+  } else if(body==="kontainer"){
+    s+="<rect x='"+bx+"' y='14' width='"+bw+"' height='32' rx='2' fill='#0891b2' stroke='#155e75' stroke-width='1'/>";
+    for(let i=1;i<8;i++) s+="<line x1='"+(bx+bw*i/8)+"' y1='15' x2='"+(bx+bw*i/8)+"' y2='45' stroke='#155e75' stroke-width='.7'/>";
+    s+="<rect x='"+(bx+bw*0.42)+"' y='28' width='2.5' height='16' fill='#fbbf24'/>";
+    s+="<rect x='"+(bx+2)+"' y='30' width='16' height='7' rx='1' fill='#f8fafc' opacity='.85'/>";
+  } else if(body==="pendingin"){
+    s+="<rect x='"+bx+"' y='12' width='"+bw+"' height='34' rx='3' fill='#f0f9ff' stroke='#94a3b8' stroke-width='1'/>";
+    s+="<rect x='"+bx+"' y='12' width='9' height='34' fill='#38bdf8'/>";
+    s+="<rect x='"+(bx+3)+"' y='17' width='3' height='7' rx='1' fill='#075985'/>";
+    s+="<rect x='"+(bx+3)+"' y='34' width='3' height='7' rx='1' fill='#075985'/>";
+    s+="<text x='"+(bx+bw*0.55)+"' y='34' font-size='13' text-anchor='middle' fill='#0284c7' font-weight='bold'>❄</text>";
+    s+="<line x1='"+(bx+12)+"' y1='46' x2='"+(bx+bw)+"' y2='46' stroke='#94a3b8' stroke-width='1'/>";
+  } else { // lowbed
+    s+="<path d='M"+bx+",40 L"+(bx+4)+",46 L"+(bodyR-6)+",46 L"+bodyR+",42 L"+bodyR+",40 z' fill='#475569'/>";
+    s+="<rect x='"+(bx+2)+"' y='38' width='"+(bw-2)+"' height='3' rx='1.5' fill='#64748b'/>";
+    // muatan alat berat
+    s+="<rect x='"+(bx+10)+"' y='26' width='18' height='12' rx='2' fill='#f59e0b' stroke='#b45309' stroke-width='1'/>";
+    s+="<rect x='"+(bx+13)+"' y='28' width='7' height='5' rx='1' fill='#1e293b'/>";
+    s+="<path d='M"+(bx+28)+",30 L"+(bx+40)+",22 L"+(bx+46)+",22 L"+(bx+46)+",25 L"+(bx+38)+",33 L"+(bx+28)+",33 z' fill='#d97706' stroke='#92400e' stroke-width='.8'/>";
+    s+="<rect x='"+(bx+52)+"' y='30' width='20' height='8' rx='1' fill='#78716c'/>";
+  }
+  s+="</svg>";
+  return s;
+}
+
+/* ================= STATE ================= */
+let S;
+const SKEY="truk-nusantara-v2";
+function fresh(){
+  return {
+    company:"Ekspedisi Nusantara", money:55e6, rep:0, ipo:0, ipoTarget:300e6, revenue:0,
+    day:1, clock:6, nextId:3,
+    trucks:[
+      {id:1,model:"hino300",body:"wingbox",cond:82,fuel:90,loc:"jakarta",name:"Truk 01",driver:1,trip:null},
+      {id:2,model:"isunqr",body:"bak",cond:75,fuel:70,loc:"bandung",name:"Truk 02",driver:2,trip:null},
+    ],
+    drivers:[
+      {id:1,name:"Pak Budi",skill:1,fatigue:0,trips:0,salary:1.5e6,truck:1},
+      {id:2,name:"Pak Slamet",skill:1,fatigue:0,trips:0,salary:1.5e6,truck:2},
+    ],
+    contracts:[], cTimer:0,
+    stats:{trips:0,km:0,earned:0,spent:0},
+    msgs:["Selamat datang, Bos! Dua truk dan dua sopir siap. Ambil kontrak di tab Kontrak. 🚚"]
+  };
+}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(SKEY);if(r){S=JSON.parse(r);return}}catch(e){}S=fresh()}
+load();
+const $=id=>document.getElementById(id);
+const cityN=k=>CITIES[k].n;
+const modelOf=id=>MODELS.find(m=>m.id===id);
+const bodyOf=k=>BODIES[k];
+const truckById=id=>S.trucks.find(t=>t.id===id);
+const drvById=id=>S.drivers.find(d=>d.id===id);
+function dist(a,b){const A=CITIES[a],B=CITIES[b];return Math.max(30,Math.round(Math.hypot(A.x-B.x,A.y-B.y)*11))}
+const isFerry=(a,b)=>CITIES[a].isl!==CITIES[b].isl;
+
+/* ================= CONTRACTS ================= */
+function genContract(){
+  const keys=Object.keys(CITIES);
+  // 65% kontrak dari kota yang punya truk siaga supaya selalu ada yang bisa diambil
+  const truckCities=[...new Set(S.trucks.filter(t=>!t.trip).map(t=>t.loc))];
+  const from=(truckCities.length&&Math.random()<0.65)
+    ?truckCities[Math.floor(Math.random()*truckCities.length)]
+    :keys[Math.floor(Math.random()*keys.length)];
+  const others=keys.filter(k=>k!==from);
+  const to=others[Math.floor(Math.random()*others.length)];
+  const km=dist(from,to);
+  // 75% muatan disesuaikan truk siaga di kota asal (bodi cocok, berat muat)
+  const idleHere=S.trucks.filter(t=>!t.trip&&t.loc===from);
+  let cg=CARGO[Math.floor(Math.random()*CARGO.length)];
+  let weight=Math.round((800+Math.random()*17000)/50)*50;
+  if(idleHere.length&&Math.random()<0.75){
+    const usable=idleHere.filter(t=>t.cond>=15&&t.driver&&drvById(t.driver).fatigue<85);
+    const fitting=CARGO.filter(cc=>usable.some(t=>cc.bodies.includes(t.body)));
+    if(fitting.length){
+      cg=fitting[Math.floor(Math.random()*fitting.length)];
+      const maxCap=Math.max(...usable.filter(t=>cg.bodies.includes(t.body)).map(t=>modelOf(t.model).cap));
+      weight=Math.round(Math.max(800,Math.min(weight,maxCap))/50)*50;
+    }
+  }
+  let pay=km*cg.rate*(weight/4000+0.4)*(1+S.rep*0.004)*(1+S.ipo*0.05);
+  if(cg.risk)pay*=1.25;
+  return {id:S.nextId++,from,to,km,cargo:cg.n,ic:cg.ic,bodies:cg.bodies,risk:!!cg.risk,
+          weight,pay:Math.round(pay/1e4)*1e4};
+}
+function refreshContracts(){
+  while(S.contracts.length<6)S.contracts.push(genContract());
+}
+refreshContracts();
+
+/* ================= ELIGIBILITY ================= */
+function eligList(c){
+  return S.trucks.filter(t=>
+    !t.trip && t.loc===c.from &&
+    c.bodies.includes(t.body) &&
+    c.weight<=modelOf(t.model).cap &&
+    t.cond>=15 && t.driver && drvById(t.driver).fatigue<85
+  );
+}
+function tripCosts(truck,c){
+  const m=modelOf(truck.model);
+  const liters=c.km/m.eff;
+  const refuelL=Math.max(0,liters-truck.fuel);
+  const refuel=refuelL*FUEL_PRICE;
+  const toll=c.km*TOLL_PER_KM, ferry=isFerry(c.from,c.to)?FERRY_COST:0;
+  const drv=truck.driver?drvById(truck.driver):null;
+  const salary=drv?drv.salary:0;
+  return {liters,refuelL,refuel,toll,ferry,salary,total:refuel+toll+ferry+salary};
+}
+function accept(cid,tid){
+  const c=S.contracts.find(x=>x.id===cid); if(!c)return;
+  const t=truckById(tid); if(!t)return;
+  if(!eligList(c).includes(t))return toast("Truk tidak memenuhi syarat kontrak ini!",1);
+  const drv=drvById(t.driver);
+  const cost=tripCosts(t,c);
+  if(S.money<cost.total){return toast("Kas tidak cukup untuk biaya berangkat ("+fmt(cost.total)+")!",1)}
+  // validasi lolos → konsumsi
+  S.contracts=S.contracts.filter(x=>x.id!==cid);
+  S.money-=cost.total; S.stats.spent+=cost.total;
+  t.fuel=Math.max(0,t.fuel-Math.min(t.fuel,cost.liters));
+  const m=modelOf(t.model);
+  const effSpeed=m.speed*(1-drv.fatigue/250)*(1+(drv.skill-1)*0.05);
+  let hours=Math.max(1,Math.round(c.km/Math.max(25,effSpeed)))+(isFerry(c.from,c.to)?FERRY_HOURS:0);
+  t.trip={to:c.to,from:c.from,km:c.km,t:0,hours,pay:c.pay,cargo:c.cargo,ic:c.ic,risk:c.risk,weight:c.weight,cost:cost.total};
+  t.cond=Math.max(1,t.cond-c.km*0.02*(c.risk?1.7:1));
+  drv.fatigue=Math.min(100,drv.fatigue+c.km/16);
+  toast("🚚 "+t.name+" berangkat: "+cityN(c.from)+" → "+cityN(c.to));
+  save(); closeModal(); render();
+}
+function arrive(t){
+  const d=drvById(t.driver);
+  const bonus=Math.floor(S.rep/25)*0.05*t.trip.pay;
+  const gross=t.trip.pay*(1+bonus);
+  S.money+=gross; S.revenue+=gross; S.rep+=Math.max(1,Math.round(t.trip.km/120));
+  S.stats.trips++; S.stats.km+=t.trip.km; S.stats.earned+=gross;
+  d.trips++; if(d.trips%10===0&&d.skill<5){d.skill++;d.salary=Math.round(1.5e6*(1+(d.skill-1)*0.3));toast("⭐ "+d.name+" naik skill jadi "+d.skill+"!")}
+  toast("✅ "+t.name+" sampai di "+cityN(t.trip.to)+" — dibayar "+fmt(gross));
+  t.loc=t.trip.to; t.trip=null;
+  refreshContracts(); save(); render();
+}
+
+/* ================= ACTIONS ================= */
+function refuel(id){const t=truckById(id),m=modelOf(t.model);
+  const need=Math.max(0,m.tank-t.fuel), cost=need*FUEL_PRICE;
+  if(need<1)return toast("Tangki sudah penuh!",1);
+  if(S.money<cost)return toast("BBM penuh butuh "+fmt(cost)+" — kas kurang!",1);
+  S.money-=cost;t.fuel=m.tank;toast("⛽ "+t.name+" isi penuh: −"+fmt(cost));save();render();}
+function service(id){const t=truckById(id);
+  const cost=(100-t.cond)*SERVICE_PER_PT;
+  if(t.cond>=99.5)return toast("Kondisi sudah prima!",1);
+  if(t.trip)return toast("Truk sedang di jalan!",1);
+  if(S.money<cost)return toast("Servis "+fmt(cost)+" — kas kurang!",1);
+  S.money-=cost;t.cond=100;toast("🔧 "+t.name+" servis total: −"+fmt(cost));save();render();}
+function sellTruck(id){const t=truckById(id);
+  if(S.trucks.length<=1)return toast("Minimal harus tersisa 1 truk!",1);
+  if(t.trip)return toast("Truk sedang di jalan!",1);
+  const m=modelOf(t.model);
+  const val=Math.round(m.price*bodyOf(t.body).mult*(t.cond/100)*0.45);
+  if(!confirm("Jual "+t.name+" ("+m.n+") seharga "+fmt(val)+"?"))return;
+  if(t.driver)drvById(t.driver).truck=null;
+  S.money+=val;S.trucks=S.trucks.filter(x=>x.id!==id);
+  toast("💵 Terjual "+fmt(val));save();render();}
+function rest(did){const d=drvById(did);
+  if(d.fatigue<=5)return toast(d.name+" masih segar bugar!",1);
+  const dt=d.truck?truckById(d.truck):null;
+  if(dt&&dt.trip)return toast("Sedang menyetir!",1);
+  const cost=100000; if(S.money<cost)return toast("Istirahat/makan "+fmt(cost)+" — kas kurang!",1);
+  S.money-=cost;d.fatigue=Math.max(0,d.fatigue-55);
+  toast("😴 "+d.name+" istirahat; kelelahan −55");save();render();}
+function hire(){
+  const used=S.drivers.map(d=>d.name);
+  const pool=DRIVER_POOL.filter(n=>!used.includes(n));
+  const name=pool.length?pool[Math.floor(Math.random()*pool.length)]:"Pak Baru "+(S.drivers.length+1);
+  const skill=1+Math.floor(Math.random()*2);
+  const d={id:S.nextId++,name,skill,fatigue:0,trips:0,salary:Math.round(1.5e6*(1+(skill-1)*0.3)),truck:null};
+  if(S.money<HIRE_COST)return toast("Rekrut butuh "+fmt(HIRE_COST)+"!",1);
+  S.money-=HIRE_COST;
+  const free=S.trucks.find(t=>!t.driver&&!t.trip);
+  if(free){d.truck=free.id;free.driver=d.id}
+  S.drivers.push(d);
+  toast("👷 "+d.name+" bergabung!"+(free?" Ditugaskan ke "+free.name:" (menunggu truk)"));
+  save();render();}
+function assignDriver(did,tid){
+  const d=drvById(did),t=truckById(tid);
+  if(!d||!t||t.trip)return;
+  if(d.truck){const old=truckById(d.truck);if(old)old.driver=null}
+  if(t.driver){const old=drvById(t.driver);if(old)old.truck=null}
+  d.truck=t.id;t.driver=d.id;
+  toast("🤝 "+d.name+" → "+t.name);save();closeModal();render();}
+function buyTruck(mid,body){
+  const m=modelOf(mid),b=bodyOf(body);
+  const price=Math.round(m.price*b.mult);
+  if(S.money<price)return toast("Harga "+fmt(price)+" — kas kurang!",1);
+  const t={id:S.nextId++,model:mid,body,cond:100,fuel:m.tank*0.5,loc:"jakarta",
+           name:"Truk "+String(S.nextId-1).padStart(2,"0"),driver:null,trip:null};
+  S.money-=price;S.trucks.push(t);
+  const free=S.drivers.find(d=>!d.truck);
+  if(free){t.driver=free.id;free.truck=t.id}
+  toast("🎉 Beli "+m.n+" "+b.n+"!"+(free?" Sopir: "+free.name:" Butuh sopir — rekrut di tab Pasar"));
+  save();closeModal();render();}
+function claimIPO(){
+  if(S.revenue<S.ipoTarget)return toast("Pendapatan sejak IPO terakhir belum "+fmt(S.ipoTarget)+"!",1);
+  const n=Math.min(3,Math.floor(S.revenue/S.ipoTarget));
+  S.ipo+=n;S.revenue-=S.ipoTarget*n;S.ipoTarget=Math.round(S.ipoTarget*Math.pow(2.2,n));
+  toast("🏦 IPO terbit (total "+S.ipo+")! Bonus permanen pendapatan +"+(S.ipo*5)+"%");
+  save();render();}
+function renameCo(){
+  const v=prompt("Nama perusahaan baru:",S.company);
+  if(v&&v.trim()){S.company=v.trim().slice(0,28);save();render()}
+}
+
+/* ================= TOAST & MODAL ================= */
+let toastTimer;
+function toast(msg,bad){
+  const t=$("toast");t.firstElementChild.textContent=msg;
+  t.className=bad?"bad show":"show";
+  S.msgs.unshift((bad?"⚠️ ":"")+msg);if(S.msgs.length>40)S.msgs.length=40;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="",2800);
+}
+function openSheet(html){$("sheet").innerHTML=html;$("modal").className="open"}
+function closeModal(){$("modal").className=""}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+
+function truckPicker(cid){
+  const c=S.contracts.find(x=>x.id===cid);if(!c)return;
+  let inner=c.ic+" <b>"+c.cargo+"</b> — "+cityN(c.from)+" → "+cityN(c.to)+" ("+c.km+" km)<br><span class='sub'>Berat "+c.weight.toLocaleString("id-ID")+" kg · Bodi: "+c.bodies.map(b=>bodyOf(b).n).join("/")+"</span>";
+  const el=eligList(c);
+  if(!el.length){
+    inner+="<div class='empty' style='padding:20px 6px'>Tidak ada truk yang memenuhi syarat.<br>Butuh truk di <b>"+cityN(c.from)+"</b> dengan bodi yang cocok, kondisi ≥15%, sopir segar, & kapasitas cukup.</div>";
+  } else {
+    for(const t of el){
+      const m=modelOf(t.model),d=drvById(t.driver),cost=tripCosts(t,c);
+      inner+="<div class='trucksel' data-accept='"+t.id+"' data-c='"+cid+"'>"+
+        "<div style='display:flex; justify-content:space-between; align-items:center'>"+
+        "<div><b>"+t.name+"</b> "+bodyOf(t.body).ic+"<span class='sub'>"+m.n+" · "+bodyOf(t.body).n+"</span></div>"+
+        "<div style='width:92px; flex-shrink:0'>"+truckSVG(t.model,t.body,92)+"</div></div>"+
+        "<span class='sub'>Kondisi "+Math.round(t.cond)+"% · BBM "+Math.round(t.fuel)+"L · Sopir "+d.name+" (lelah "+Math.round(d.fatigue)+"%)</span><br>"+
+        "<div class='row'><span>Biaya berangkat</span><b>"+fmt(cost.total)+"</b></div>"+
+        "<div class='row'><span>Untung bersih</span><b style='color:"+(c.pay-cost.total>0?"#4ade80":"#fca5a5")+"'>"+fmt(c.pay-cost.total)+"</b></div>"+
+        "</div>";
+    }
+  }
+  openSheet("<h3>Pilih Truk <button class='close' onclick='closeModal()'>✕</button></h3>"+inner);
+}
+function driverPicker(tid){
+  const t=truckById(tid);
+  let inner="<b>"+t.name+"</b> <span class='sub'>"+modelOf(t.model).n+"</span>";
+  for(const d of S.drivers){
+    const dt=d.truck?truckById(d.truck):null;
+    const busy=!!(dt&&dt.trip);
+    const cur=d.truck===tid;
+    inner+="<div class='trucksel "+(busy&&!cur?"dis":"")+"' data-assign='"+d.id+"' data-t='"+tid+"'>"+
+      "<b>"+d.name+"</b> <span class='badge "+(d.fatigue<50?"ok":d.fatigue<85?"warn":"bad")+"'>lelah "+Math.round(d.fatigue)+"%</span> "+
+      "<span class='badge vio'>skill "+d.skill+"</span>"+
+      "<br><span class='sub'>Gaji/trip "+fmt(d.salary)+" · "+d.trips+" perjalanan"+(cur?" · <b>DIPAKAI DI SINI</b>":"")+"</span></div>";
+  }
+  openSheet("<h3>Tugaskan Sopir <button class='close' onclick='closeModal()'>✕</button></h3>"+inner);
+}
+
+/* ================= RENDER ================= */
+let TAB="kontrak", PTAB="all";
+function rankName(){let r=RANKS[0][1];for(const q of RANKS)if(S.rep>=q[0])r=q[1];return r}
+function render(){
+  $("money").textContent=Math.round(S.money).toLocaleString("id-ID");
+  $("day").textContent=S.day;
+  $("clock").textContent=String(Math.floor(S.clock)).padStart(2,"0")+":"+String(Math.floor(S.clock%1*60)).padStart(2,"0");
+  $("rep").textContent=S.rep; $("ipo").textContent=S.ipo;
+  $("companyName").textContent=S.company; $("rank").textContent=rankName();
+  $("p-trucks").textContent=S.trucks.length; $("p-drv").textContent=S.drivers.length;
+  const idle=S.trucks.filter(t=>!t.trip).map(t=>cityN(t.loc));
+  const uniq=[...new Set(idle)];
+  $("p-loc").textContent=uniq.length? (uniq.length===1?uniq[0]:uniq.length+" kota") : "semua di jalan";
+  const v=$("view");v.innerHTML="";
+  if(TAB==="kontrak")rKontrak(v);
+  else if(TAB==="armada")rArmada(v);
+  else if(TAB==="pasar")rPasar(v);
+  else if(TAB==="peta")rPeta(v);
+  else rInfo(v);
+}
+function rKontrak(v){
+  let html="";
+  const moving=S.trucks.filter(t=>t.trip);
+  for(const t of moving){
+    const pct=Math.round(t.trip.t/t.trip.hours*100);
+    html+="<div class='card' style='border-color:#38bdf866'>"+
+      "<h3>🛣️ "+t.name+" <span class='badge info'>"+pct+"%</span></h3>"+
+      "<div class='row'><span>Rute</span><b>"+t.trip.ic+" "+cityN(t.trip.from)+" → "+cityN(t.trip.to)+"</b></div>"+
+      "<div class='row'><span>Muatan</span><b>"+t.trip.cargo+" ("+t.trip.weight.toLocaleString("id-ID")+" kg)</b></div>"+
+      "<div class='row'><span>Sampai</span><b>~"+Math.max(0,Math.ceil(t.trip.hours-t.trip.t))+" jam · bayar "+fmt(t.trip.pay)+"</b></div>"+
+      "<div class='progress'><div style='width:"+pct+"%'></div></div></div>";
+  }
+  const el=S.contracts.filter(c=>eligList(c).length>0);
+  html+="<div class='tabbar'><button class='"+(PTAB==="all"?"on":"")+"' data-ctab='all'>Semua ("+S.contracts.length+")</button>"+
+        "<button class='"+(PTAB==="ok"?"on":"")+"' data-ctab='ok'>Bisa diambil ("+el.length+")</button></div>";
+  const list=PTAB==="ok"?el:S.contracts;
+  if(!list.length)html+="<div class='empty'>Papan kontrak kosong sebentar…</div>";
+  for(const c of list){
+    const can=eligList(c).length>0;
+    const el2=eligList(c);
+    const cheapest=el2.length?Math.min.apply(null,el2.map(t=>tripCosts(t,c).total)):0;
+    const profit=c.pay-cheapest;
+    html+="<div class='card' style='"+(can?"":"opacity:.7")+"'>"+
+      "<h3><span><span class='cargo-ic'>"+c.ic+"</span>"+c.cargo+"</span>"+
+      (c.risk?"<span class='badge warn'>⚠️ berisiko</span>":"<span class='badge ok'>aman</span>")+"</h3>"+
+      "<div class='row'><span>Rute</span><b>"+cityN(c.from)+" → "+cityN(c.to)+" · "+c.km+" km"+(isFerry(c.from,c.to)?" 🛳️":"")+"</b></div>"+
+      "<div class='row'><span>Berat</span><b>"+c.weight.toLocaleString("id-ID")+" kg</b></div>"+
+      "<div class='row'><span>Bayaran</span><b style='color:#6ee7b7'>"+fmt(c.pay)+"</b></div>"+
+      (can?"<div class='row'><span>Untung bersih terbaik</span><b style='color:"+(profit>0?"#4ade80":"#fca5a5")+"'>"+fmt(profit)+"</b></div>":"<div class='row'><span>Syarat bodi</span><b>"+c.bodies.map(b=>bodyOf(b).ic+bodyOf(b).n).join(", ")+"</b></div>")+
+      "<button class='btn' "+(can?"":"disabled")+" data-pick='"+c.id+"'>"+(can?"Pilih Truk 🚛":"Belum ada truk cocok")+"</button></div>";
+  }
+  v.innerHTML=html;
+}
+function rArmada(v){
+  let html="";
+  for(const t of S.trucks){
+    const m=modelOf(t.model),b=bodyOf(t.body),d=t.driver?drvById(t.driver):null;
+    const condB=t.cond>=60?"ok":t.cond>=30?"warn":"bad";
+    const fuelB=t.fuel/m.tank>0.3?"ok":"warn";
+    html+="<div class='card'>"+
+      "<h3>🚛 "+t.name+" <span class='badge "+(t.trip?"info":"ok")+"'>"+(t.trip?"DI JALAN":"SIAGA")+"</span></h3>"+
+      "<div style='background:linear-gradient(180deg,#0a1226,#101c38); border:1px solid #233456; border-radius:12px; padding:8px 10px 2px; margin-bottom:8px'>"+
+      "<div style='display:flex; justify-content:space-between'><span class='sub'>"+m.brand+" · "+b.ic+" "+b.n+"</span><span class='sub'>📍 "+cityN(t.loc)+"</span></div>"+
+      "<div style='text-align:center; padding:2px 0'>"+truckSVG(t.model,t.body)+"</div></div>"+
+      "<div class='sub' style='margin-bottom:6px'>"+m.n+" · "+(m.cls==="light"?"ringan":m.cls==="med"?"menengah":"berat")+"</div>"+
+      "<div class='grid2'>"+
+      "<div class='statbox'><div class='lbl'>Kondisi</div><div class='val'><span class='badge "+condB+"'>"+Math.round(t.cond)+"%</span></div></div>"+
+      "<div class='statbox'><div class='lbl'>BBM</div><div class='val'><span class='badge "+fuelB+"'>"+Math.round(t.fuel)+" / "+m.tank+" L</span></div></div>"+
+      "<div class='statbox'><div class='lbl'>Kapasitas</div><div class='val'>"+(m.cap/1000).toFixed(1)+" t</div></div>"+
+      "<div class='statbox'><div class='lbl'>Konsumsi</div><div class='val'>"+m.eff.toFixed(1)+" km/L</div></div>"+
+      "</div>"+
+      "<div class='row'><span>Sopir</span><b>"+(d?d.name+" (lelah "+Math.round(d.fatigue)+"%, skill "+d.skill+")":"— belum ada —")+"</b></div>"+
+      "<button class='btn blue small' data-assignpick='"+t.id+"' "+(t.trip?"disabled":"")+">👤 Sopir</button>"+
+      "<button class='btn blue small' data-refuel='"+t.id+"'>⛽ Isi Penuh (−"+fmt(Math.max(0,m.tank-t.fuel)*FUEL_PRICE)+")</button>"+
+      "<button class='btn amber small' data-service='"+t.id+"'>🔧 Servis (−"+fmt((100-t.cond)*SERVICE_PER_PT)+")</button>"+
+      "<button class='btn red small' data-sell='"+t.id+"'>💰 Jual ("+fmt(m.price*b.mult*(t.cond/100)*0.45)+")</button>"+
+      "</div>";
+  }
+  html+="<div class='card'><h3>😴 Sopir</h3>";
+  for(const d of S.drivers){
+    const dt=d.truck?truckById(d.truck):null;
+    const busy=!!(dt&&dt.trip);
+    html+="<div style='border-top:1px solid rgba(255,255,255,.07);padding:8px 0 2px'>"+
+      "<div class='row'><span><b>"+d.name+"</b> <span class='badge "+(d.fatigue<50?"ok":d.fatigue<85?"warn":"bad")+"'>lelah "+Math.round(d.fatigue)+"%</span> <span class='badge vio'>skill "+d.skill+"</span><br><span class='sub'>"+(dt?"🚛 "+dt.name:"nganggur")+" · gaji/trip "+fmt(d.salary)+" · "+d.trips+" perjalanan</span></span></div>"+
+      "<button class='btn amber small' data-rest='"+d.id+"' "+(busy?"disabled":"")+">😴 Istirahat (−"+fmt(100000)+")</button></div>";
+  }
+  html+="</div>";
+  v.innerHTML=html;
+}
+function rPasar(v){
+  let html="<div class='card'><h3>🏬 Showroom Truk <span class='sub'>17 model · 12 merek · bodi bebas pilih</span></h3>";
+  for(const m of MODELS){
+    html+="<div style='border-top:1px solid rgba(255,255,255,.07);padding:10px 0 4px'>"+
+      "<div style='background:linear-gradient(180deg,#0a1226,#101c38); border:1px solid #233456; border-radius:12px; padding:8px 10px 4px; margin-bottom:6px'>"+
+      "<div style='display:flex; justify-content:space-between; align-items:flex-start'>"+
+      "<div><b style='font-size:13.5px'>"+m.n+"</b> "+
+      (m.used?"<span class='badge warn'>bekas</span>":"")+" "+
+      "<span class='badge info'>"+m.brand+"</span> "+
+      "<span class='badge "+(m.cls==="light"?"ok":m.cls==="med"?"info":"vio")+"'>"+(m.cls==="light"?"RINGAN":m.cls==="med"?"MENENGAH":"BERAT")+"</span></div>"+
+      "<b style='color:#6ee7b7; font-size:13px'>dari "+fmtK(m.price)+"</b></div>"+
+      "<div style='text-align:center; padding:4px 0'>"+truckSVG(m.id,"wingbox")+"</div>"+
+      "<div class='sub' style='text-align:center'>"+(m.cap/1000).toFixed(1)+" ton · "+m.eff.toFixed(1)+" km/L · "+m.speed+" km/j · tangki "+m.tank+" L</div>"+
+      "</div><div>";
+    for(const bk in BODIES){
+      const b=BODIES[bk];
+      html+="<button class='btn blue small' data-buy='"+m.id+"' data-body='"+bk+"'>"+b.ic+" "+b.n+" "+fmtK(m.price*b.mult)+"</button>";
+    }
+    html+="</div></div>";
+  }
+  html+="</div><div class='card'><h3>👷 Rekrut Pengemudi</h3>"+
+    "<div class='row'><span>Biaya rekrut</span><b>"+fmt(HIRE_COST)+"</b></div>"+
+    "<div class='row'><span>Sopir aktif</span><b>"+S.drivers.length+" orang ("+S.drivers.filter(d=>d.truck).length+" bertugas)</b></div>"+
+    "<button class='btn violet' data-hire='1'>➕ Rekrut Sopir Baru</button></div>";
+  v.innerHTML=html;
+}
+function rPeta(v){
+  let html="<div id='mapwrap'>"+mapSVG()+"</div>";
+  const idx=S.ipo>0?"+"+S.ipo*5+"%":"—";
+  html+="<div class='card'><h3>📊 Kantor Pusat</h3>"+
+    "<div class='grid2'>"+
+    "<div class='statbox'><div class='lbl'>Perjalanan</div><div class='val'>"+S.stats.trips+"</div></div>"+
+    "<div class='statbox'><div class='lbl'>Total KM</div><div class='val'>"+S.stats.km.toLocaleString("id-ID")+"</div></div>"+
+    "<div class='statbox'><div class='lbl'>Pendapatan kotor</div><div class='val'>"+fmtK(S.stats.earned)+"</div></div>"+
+    "<div class='statbox'><div class='lbl'>Bonus IPO</div><div class='val'>"+idx+"</div></div>"+
+    "</div></div>";
+  const pct=Math.min(100,S.revenue/S.ipoTarget*100);
+  html+="<div class='card'><h3>🏦 Initial Public Offering <span class='badge vio'>IPO #"+(S.ipo+1)+"</span></h3>"+
+    "<div class='row'><span>Pendapatan sejak IPO terakhir</span><b>"+fmtK(S.revenue)+" / "+fmtK(S.ipoTarget)+"</b></div>"+
+    "<div class='progress'><div style='width:"+pct+"%'></div></div>"+
+    "<button class='btn violet' "+(S.revenue>=S.ipoTarget?"":"disabled")+" data-ipo='1'>"+(S.revenue>=S.ipoTarget?"🏦 Terbitkan IPO (+"+ (S.ipo*5+5)+"% permanen)":"Butuh "+fmt(S.ipoTarget-S.revenue)+" lagi")+"</button></div>";
+  v.innerHTML=html;
+}
+function rInfo(v){
+  let html="<div class='card'><h3>🎮 Cara Bermain</h3>"+
+    "<div class='logitem'>📄 <b>Kontrak</b>: pilih order, truk harus ada di kota asal, bodi cocok, kapasitas cukup.</div>"+
+    "<div class='logitem'>⛽ BBM, tol, gaji sopir dipotong saat berangkat. 🛳️ antar pulau ada biaya feri +6 jam.</div>"+
+    "<div class='logitem'>🔧 Jaga kondisi truk (servis) & kelelahan sopir (istirahat).</div>"+
+    "<div class='logitem'>⭐ Reputasi menaikkan bayaran. 🏦 IPO memberi bonus permanen +5% tiap terbit.</div>"+
+    "<div class='logitem'>🏬 Beli truk baru & rekrut sopir di Pasar untuk armada paralel.</div></div>";
+  html+="<div class='card'><h3>📰 Log Perusahaan</h3>"+S.msgs.slice(0,15).map(m=>"<div class='logitem'>"+m+"</div>").join("")+"</div>";
+  html+="<div class='card'><h3>⚙️ Pengaturan</h3>"+
+    "<button class='btn blue' data-rename='1'>✏️ Ganti Nama Perusahaan</button>"+
+    "<button class='btn blue' data-export='1'>📤 Export Save (JSON)</button>"+
+    "<button class='btn red' data-reset='1'>🗑️ Mulai Ulang dari Awal</button></div>";
+  v.innerHTML=html;
+}
+
+/* ================= MAP SVG ================= */
+const MAP_IDN=["M51.8,98.0 L57.6,104.3 L56.2,109.7 L54.4,109.3 L46.5,98.5 L50.1,97.0 L51.8,98.0 Z", "M300.8,229.0 L299.2,231.7 L300.1,232.5 L290.6,231.2 L293.5,230.7 L293.3,226.7 L297.7,223.7 L301.8,225.4 L300.8,229.0 Z", "M285.3,223.0 L288.7,226.3 L281.4,232.0 L280.2,228.4 L274.5,225.9 L272.6,223.2 L278.7,223.4 L281.5,221.9 L285.3,223.0 Z", "M163.1,138.7 L167.3,149.0 L173.1,150.5 L170.5,154.6 L171.2,156.9 L162.5,153.7 L159.7,145.4 L151.2,143.6 L155.5,137.5 L157.1,136.8 L158.6,139.5 L158.9,136.9 L161.3,136.6 L163.1,138.7 Z", "M385.8,176.2 L386.0,179.7 L384.2,178.7 L383.1,183.8 L385.9,186.3 L383.1,187.3 L381.1,190.7 L378.9,190.6 L378.1,188.4 L380.5,184.7 L381.6,177.0 L384.5,174.0 L385.8,176.2 Z", "M38.9,49.0 L52.6,49.3 L61.7,59.6 L62.5,63.8 L81.0,75.6 L91.3,88.5 L96.0,91.7 L95.3,87.8 L98.1,87.7 L103.7,95.0 L110.8,98.3 L115.6,106.1 L123.9,109.5 L123.6,111.6 L117.6,114.2 L127.9,110.3 L132.2,113.2 L133.7,116.4 L129.1,119.5 L129.2,124.5 L132.9,128.5 L141.2,130.5 L143.2,140.7 L147.5,144.2 L145.0,150.7 L149.1,147.8 L154.7,147.9 L163.1,157.4 L160.5,164.0 L161.6,166.8 L160.3,171.1 L161.0,182.1 L159.2,192.6 L154.0,189.1 L150.6,191.7 L144.8,188.8 L145.4,193.6 L144.3,193.8 L134.3,183.0 L117.5,171.0 L112.2,163.8 L105.0,158.2 L96.1,146.2 L95.6,142.1 L88.5,127.7 L80.2,116.4 L73.6,112.4 L66.2,92.8 L54.6,86.3 L53.2,80.0 L45.1,70.5 L38.3,67.4 L27.0,56.4 L22.2,48.3 L22.5,44.7 L27.7,44.1 L34.2,48.2 L38.9,49.0 Z", "M380.7,229.0 L358.0,233.2 L351.7,231.4 L343.3,232.1 L342.0,230.1 L342.9,226.5 L352.4,224.1 L363.3,228.5 L370.1,226.9 L374.7,229.2 L381.6,225.0 L382.4,223.9 L380.4,223.4 L382.4,222.4 L383.6,225.3 L380.7,229.0 Z", "M344.7,238.9 L348.3,242.4 L351.7,243.3 L355.0,248.4 L350.2,250.8 L347.8,250.1 L339.3,244.1 L332.6,243.2 L331.0,240.8 L335.3,238.8 L344.7,238.9 Z", "M321.7,225.1 L326.5,224.6 L327.8,226.4 L330.5,224.9 L333.2,229.7 L324.7,232.1 L323.4,229.8 L321.0,231.9 L306.3,235.3 L302.8,234.1 L303.4,227.9 L307.6,225.8 L312.9,226.5 L316.0,230.2 L318.1,230.5 L321.6,228.7 L316.1,225.4 L315.3,222.9 L320.0,222.6 L321.7,225.1 Z", "M408.1,104.1 L402.1,110.9 L393.3,113.0 L387.0,112.8 L383.5,110.6 L357.7,111.3 L352.0,110.1 L347.0,113.5 L344.7,119.6 L345.3,124.2 L353.2,134.8 L359.4,134.4 L365.0,127.8 L370.1,129.1 L374.1,126.8 L382.1,126.8 L381.3,125.6 L385.7,124.4 L389.1,127.1 L388.4,130.1 L382.2,128.7 L373.8,137.2 L366.0,141.6 L362.1,141.4 L374.3,154.8 L375.7,158.6 L373.8,164.1 L379.5,170.1 L381.5,169.8 L381.8,174.1 L379.9,173.4 L372.0,176.0 L371.0,179.8 L365.2,178.9 L363.8,176.6 L365.5,170.2 L356.1,162.8 L358.2,158.2 L358.2,152.8 L353.0,151.7 L347.9,155.3 L350.2,165.2 L350.0,177.0 L348.1,183.9 L350.1,189.7 L343.9,189.5 L340.8,191.0 L338.7,189.9 L336.2,186.1 L339.6,169.4 L337.6,162.7 L331.4,163.0 L329.8,161.2 L328.7,152.4 L332.7,149.3 L335.7,142.1 L335.5,135.3 L338.1,128.8 L340.7,125.8 L342.5,128.2 L340.9,118.2 L348.0,104.4 L352.3,105.9 L355.8,100.7 L358.6,99.7 L365.2,103.1 L376.2,103.8 L381.4,106.0 L384.4,104.8 L395.6,105.9 L403.4,101.0 L408.8,95.3 L410.9,95.1 L412.5,97.5 L408.1,104.1 Z", "M180.4,195.1 L184.2,197.8 L192.8,198.7 L197.3,205.3 L220.0,207.3 L225.4,200.5 L229.9,203.9 L234.5,203.4 L241.6,206.6 L247.5,207.0 L250.8,212.0 L250.8,215.2 L253.7,216.6 L260.0,217.4 L267.4,216.2 L271.8,218.3 L271.5,226.3 L274.1,231.0 L256.8,224.7 L249.3,226.3 L234.1,225.0 L222.4,222.9 L205.2,217.2 L198.1,216.7 L194.4,218.4 L187.4,217.4 L179.2,214.1 L168.4,212.8 L169.3,208.7 L165.1,207.1 L152.8,205.9 L154.3,203.6 L155.8,205.2 L158.0,201.1 L159.7,200.9 L160.8,196.5 L163.5,193.9 L173.2,196.3 L176.1,193.8 L180.4,195.1 Z", "M209.7,90.6 L208.5,92.3 L210.0,96.0 L221.1,105.8 L228.8,103.3 L238.0,103.8 L241.5,102.1 L242.9,98.3 L246.7,96.7 L252.8,96.6 L253.6,98.4 L261.6,100.9 L265.2,98.4 L273.2,98.1 L277.3,91.3 L276.7,87.7 L281.8,84.2 L280.5,82.8 L281.0,79.4 L285.4,77.6 L288.3,62.5 L290.7,60.5 L306.8,60.6 L313.0,62.8 L311.5,64.0 L315.6,69.0 L306.2,69.9 L310.0,72.5 L310.1,75.5 L313.4,77.2 L312.9,78.9 L319.4,86.9 L315.8,90.7 L331.3,104.2 L325.5,106.4 L321.0,105.6 L317.4,102.7 L318.0,105.4 L315.2,107.5 L312.3,113.9 L311.5,121.2 L312.8,127.0 L304.4,132.9 L302.1,130.6 L302.3,134.3 L296.1,140.2 L298.0,140.2 L298.4,142.0 L296.6,144.8 L299.9,146.9 L299.4,149.6 L296.6,150.2 L296.8,154.7 L294.7,155.1 L295.8,157.6 L291.9,163.7 L275.5,171.2 L273.3,160.9 L271.0,161.8 L271.0,159.1 L269.6,160.7 L267.6,159.6 L262.7,161.9 L261.4,158.5 L258.0,159.2 L253.9,155.1 L253.1,158.4 L250.4,160.2 L248.3,161.2 L244.2,160.2 L238.7,163.2 L238.2,156.7 L236.5,154.6 L226.6,156.9 L225.3,155.9 L226.2,154.8 L223.6,156.3 L222.0,154.6 L217.8,155.6 L215.8,143.0 L214.0,141.2 L214.3,133.6 L211.7,130.1 L204.9,127.5 L206.3,125.3 L203.1,122.1 L204.8,116.6 L200.8,112.4 L200.4,105.1 L201.0,102.2 L203.2,100.7 L201.6,100.9 L202.5,97.6 L206.4,92.0 L209.7,90.6 Z", "M445.0,106.0 L447.0,106.2 L451.4,98.8 L457.4,96.6 L457.6,102.6 L452.4,105.6 L451.9,107.5 L456.4,109.9 L460.2,114.2 L448.3,110.9 L447.0,113.1 L448.2,120.2 L454.0,128.6 L449.1,126.2 L444.5,120.1 L444.7,113.3 L442.5,109.1 L443.4,106.0 L441.1,102.2 L443.7,93.0 L449.0,88.4 L447.0,93.2 L448.6,94.9 L448.7,99.7 L444.0,103.8 L445.0,106.0 Z", "M471.3,154.3 L481.9,157.7 L485.7,163.4 L485.0,167.2 L472.5,160.3 L468.2,160.3 L467.6,161.9 L459.7,159.1 L455.2,161.8 L450.2,158.0 L447.2,162.5 L446.9,158.9 L451.1,154.3 L461.4,153.8 L463.8,155.1 L467.8,153.2 L471.3,154.3 Z", "M433.7,157.1 L438.5,161.1 L438.5,164.2 L431.4,166.7 L423.2,161.5 L423.6,157.4 L433.7,157.1 Z", "M408.5,233.3 L408.7,234.7 L411.4,234.6 L409.0,236.8 L410.4,240.7 L409.0,242.7 L402.1,248.9 L391.9,251.0 L392.8,248.0 L391.2,246.6 L392.7,242.0 L397.0,238.4 L400.7,239.4 L402.3,236.5 L408.5,233.3 Z", "M585.5,224.6 L582.4,226.3 L574.0,226.0 L579.6,215.4 L588.5,213.1 L591.4,217.0 L585.5,224.6 Z", "M617.2,150.9 L617.2,199.5 L615.7,204.6 L617.2,206.8 L617.2,235.5 L604.5,223.5 L606.0,220.0 L603.7,222.3 L596.5,223.5 L594.7,220.8 L590.1,224.1 L592.6,215.6 L588.2,211.3 L593.8,210.5 L589.5,209.8 L586.3,207.2 L589.7,206.2 L584.2,199.5 L582.4,194.3 L583.4,193.0 L581.1,192.5 L582.9,190.8 L579.6,191.2 L579.3,188.0 L569.1,181.3 L560.5,179.6 L552.2,175.9 L542.0,174.9 L535.3,170.0 L535.7,168.4 L538.0,168.2 L530.0,168.3 L528.4,166.4 L526.2,166.6 L522.3,162.2 L524.4,156.7 L522.6,157.1 L522.0,160.7 L520.2,161.4 L518.7,167.7 L516.7,169.8 L512.4,169.7 L510.3,165.1 L511.8,163.2 L510.3,159.8 L500.1,153.3 L503.5,151.8 L509.9,153.3 L516.0,148.7 L522.6,151.1 L525.3,148.1 L523.8,146.8 L525.5,144.3 L513.0,146.5 L504.5,146.1 L500.8,142.9 L499.6,137.3 L487.4,135.5 L490.8,128.1 L498.0,126.1 L505.6,121.6 L511.6,122.4 L519.6,126.4 L526.2,126.7 L527.9,128.0 L527.4,130.0 L529.9,134.7 L527.9,139.4 L529.0,147.0 L532.5,153.8 L532.8,150.6 L534.7,150.0 L538.0,158.7 L542.8,160.8 L545.8,160.5 L550.7,155.9 L557.6,146.6 L566.4,144.4 L567.7,143.3 L567.1,140.9 L576.0,136.3 L601.8,147.5 L612.6,148.8 L614.2,150.9 L617.2,150.9 Z"];
+const MAP_OTH=["M410.4,240.7 L409.0,236.8 L411.4,234.6 L408.7,234.7 L408.5,233.3 L411.8,229.4 L430.6,227.0 L435.1,225.1 L439.3,226.5 L434.4,230.3 L414.8,237.6 L410.4,240.7 Z", "M309.5,7.3 L308.3,8.2 L310.0,3.7 L334.4,-19.2 L335.5,-25.7 L338.7,-30.1 L338.3,-25.4 L340.4,-19.5 L336.3,-17.3 L334.0,-13.8 L328.7,-11.9 L324.2,-3.3 L309.5,7.3 Z", "M377.0,-34.0 L381.4,-33.7 L382.1,-31.7 L385.6,-33.0 L385.1,-29.7 L380.5,-23.7 L369.9,-18.8 L371.8,-34.4 L369.4,-37.1 L370.9,-37.6 L377.0,-34.0 Z", "M385.2,-0.8 L383.4,-0.8 L381.8,-4.2 L377.8,-6.3 L375.7,-10.7 L376.6,-12.5 L381.6,-14.1 L381.1,-19.5 L383.3,-24.5 L386.8,-25.9 L390.1,-25.0 L390.9,-23.1 L385.6,-11.2 L385.4,-7.9 L387.7,-3.5 L385.2,-0.8 Z", "M404.0,-30.5 L408.6,-30.8 L409.8,-28.8 L409.7,-23.2 L413.0,-17.0 L411.4,-15.5 L409.3,-17.8 L409.8,-13.4 L406.6,-15.2 L406.7,-23.2 L405.1,-25.5 L402.3,-25.0 L400.8,-33.0 L404.0,-30.5 Z", "M422.6,-4.2 L425.0,-3.6 L426.5,0.6 L424.3,5.3 L427.2,6.7 L428.5,10.4 L430.1,22.8 L425.0,27.9 L425.0,35.0 L420.2,21.7 L418.5,22.6 L414.4,30.0 L417.2,32.9 L418.2,39.3 L414.0,44.2 L412.5,38.1 L408.6,40.6 L397.5,33.7 L396.3,26.1 L399.2,20.8 L392.2,15.4 L389.9,15.5 L388.6,20.7 L384.8,16.9 L381.5,19.1 L380.8,16.6 L378.5,16.1 L372.4,26.7 L370.0,26.4 L369.5,23.4 L373.7,13.7 L382.3,11.0 L384.2,7.4 L389.1,3.9 L394.5,7.4 L393.9,12.4 L399.1,10.0 L401.8,5.2 L406.0,5.7 L407.8,0.4 L411.3,1.7 L412.2,-0.4 L416.0,-0.2 L415.6,-9.8 L422.6,-4.2 Z", "M388.3,-5.8 L388.5,-12.6 L397.0,-29.6 L396.6,-18.2 L392.6,-14.7 L388.3,-5.8 Z", "M617.2,235.5 L617.2,206.8 L615.7,204.6 L617.2,199.5 L617.2,150.9 L642.3,160.2 L650.1,161.6 L657.4,166.5 L662.7,166.7 L670.6,173.5 L673.8,174.0 L679.5,179.7 L679.2,187.2 L702.9,195.7 L705.9,199.1 L706.5,203.6 L697.0,204.4 L694.9,205.8 L698.0,212.9 L710.1,222.3 L711.7,228.2 L714.4,230.0 L716.1,234.7 L724.1,234.4 L724.9,240.5 L734.6,242.9 L731.4,244.5 L732.9,247.2 L745.5,250.1 L740.3,251.0 L742.9,253.7 L738.7,255.5 L731.3,251.6 L705.5,247.9 L695.7,239.0 L695.0,234.8 L690.7,233.4 L682.9,222.0 L663.1,215.4 L658.4,217.8 L652.0,214.0 L655.7,220.3 L650.2,221.0 L651.5,223.6 L637.3,225.2 L635.0,223.2 L633.2,223.5 L636.7,225.8 L645.0,227.2 L648.4,230.9 L648.3,233.5 L638.9,238.3 L633.5,236.2 L619.2,236.9 L617.2,235.5 Z", "M86.0,33.3 L87.9,30.1 L89.0,31.9 L94.3,33.0 L95.9,35.8 L98.2,35.8 L97.3,42.0 L99.0,43.7 L104.7,40.2 L107.8,41.9 L111.8,35.9 L114.1,36.4 L124.8,46.7 L129.4,56.3 L128.2,68.0 L129.2,78.9 L134.1,83.5 L139.3,94.6 L139.8,98.9 L136.3,95.9 L136.4,98.1 L129.7,99.7 L128.1,96.9 L120.0,92.9 L101.3,79.5 L101.4,74.7 L93.8,65.4 L94.8,64.7 L92.5,60.1 L89.0,39.2 L86.0,33.3 Z", "M313.0,62.8 L299.2,60.2 L290.7,60.5 L288.3,62.5 L285.4,77.6 L281.0,79.4 L280.5,82.8 L281.8,84.2 L276.7,87.7 L277.3,91.3 L273.2,98.1 L265.2,98.4 L261.6,100.9 L253.6,98.4 L252.8,96.6 L246.7,96.7 L242.9,98.3 L241.5,102.1 L238.0,103.8 L228.8,103.3 L221.1,105.8 L211.1,97.2 L208.6,93.0 L209.7,90.6 L212.7,94.1 L219.0,94.6 L230.4,98.9 L227.9,96.7 L230.8,90.2 L230.6,85.3 L233.3,86.0 L233.3,82.8 L235.6,80.4 L254.1,75.3 L265.5,61.8 L266.7,57.5 L275.0,64.5 L277.4,59.9 L276.2,55.7 L279.8,53.3 L280.9,59.9 L283.7,60.3 L281.3,53.3 L286.7,50.8 L284.9,46.6 L287.4,44.2 L290.9,44.0 L302.6,26.1 L302.7,31.1 L307.2,26.4 L308.8,27.0 L309.3,30.2 L313.9,32.8 L313.9,39.0 L312.0,40.5 L318.5,38.3 L320.0,40.8 L317.7,41.8 L318.2,42.8 L323.1,41.5 L326.2,44.3 L334.8,47.2 L333.2,50.7 L321.9,52.1 L320.9,54.2 L325.8,58.5 L325.6,60.1 L318.6,61.7 L314.6,60.5 L313.0,62.8 Z", "M279.8,53.3 L276.2,55.7 L277.4,59.9 L275.0,64.5 L267.3,57.3 L272.0,56.4 L279.4,51.7 L279.8,53.3 Z"];
+function mapSVG(){
+  const W=440,H=620;
+  let svg="<svg viewBox='0 0 637 286' xmlns='http://www.w3.org/2000/svg'>";
+  svg+="<defs><radialGradient id='sea' cx='50%' cy='35%'><stop offset='0%' stop-color='#0e2a52'/><stop offset='100%' stop-color='#081428'/></radialGradient></defs>";
+  svg+="<rect width='"+W+"' height='"+H+"' fill='url(#sea)'/>";
+  for(const d of MAP_OTH)
+    svg+="<path d='"+d+"' fill='#132c47' stroke='#1e3d5f' stroke-width='0.8' opacity='0.9'/>";
+  for(const d of MAP_IDN)
+    svg+="<path d='"+d+"' fill='#1d4d2f' stroke='#2f7a4a' stroke-width='1' opacity='0.95'/>";
+  for(const t of S.trucks){
+    if(!t.trip)continue;
+    const A=CITIES[t.trip.from],B=CITIES[t.trip.to];
+    const p=Math.min(1,t.trip.t/t.trip.hours);
+    const px=A.x+(B.x-A.x)*p, py=A.y+(B.y-A.y)*p;
+    svg+="<line x1='"+A.x+"' y1='"+A.y+"' x2='"+B.x+"' y2='"+B.y+"' stroke='#fbbf24' stroke-width='2.2' stroke-dasharray='6 5' opacity='0.75'/>";
+    svg+="<circle cx='"+px+"' cy='"+py+"' r='9' fill='#fbbf24' opacity='0.35'/>";
+    svg+="<text x='"+px+"' y='"+(py+4)+"' font-size='11' text-anchor='middle'>🚚</text>";
+  }
+  const placed=[];
+  for(const k in CITIES){
+    const c=CITIES[k];
+    const here=S.trucks.some(t=>t.loc===k&&!t.trip);
+    if(here)svg+="<circle class='pulse' cx='"+c.x+"' cy='"+c.y+"' r='8' fill='none' stroke='#34d399' stroke-width='2'/>";
+    svg+="<circle cx='"+c.x+"' cy='"+c.y+"' r='"+(here?6:4.5)+"' fill='"+(here?"#34d399":"#fca5a5")+"' stroke='#fff' stroke-width='1.3'/>";
+    // penempatan label: cari posisi yang tidak tumpang tindih label lain
+    const w=c.sn.length*4.6+2;
+    const cands=[[c.x+c.ldx,c.y+c.ldy],[c.x+c.ldx,c.y+c.ldy+12],[c.x+c.ldx-12,c.y+c.ldy],[c.x+c.ldx,c.y+c.ldy-14],[c.x+c.ldx,c.y+c.ldy+24]];
+    let lx=cands[0][0], ly=cands[0][1], la=c.la;
+    if(la==="middle")la="middle";
+    else if(cands[0][0]>c.x) la="start"; else la="end";
+    if(la==="middle"){
+      const fits=p=>!(placed.some(b=>!(p[2]<b[0]||b[2]<p[0]||p[3]<b[1]||b[3]<p[1])));
+      const box=[lx-w/2,ly-7,lx+w/2,ly+3];
+      if(!fits(box)){lx=cands[1][0];ly=cands[1][1];la="middle"}
+    } else if(la==="start"){
+      const fits=p=>!(placed.some(b=>!(p[2]<b[0]||b[2]<p[0]||p[3]<b[1]||b[3]<p[1])));
+      if(!fits([lx,ly-7,lx+w,ly+3])){lx=cands[1][0];ly=cands[1][1]}
+    } else {
+      const fits=p=>!(placed.some(b=>!(p[2]<b[0]||b[2]<p[0]||p[3]<b[1]||b[3]<p[1])));
+      if(!fits([lx-w,ly-7,lx,ly+3])){lx=cands[1][0];ly=cands[1][1];la="start"}
+    }
+    const bx = la==="start" ? [lx,ly-7,lx+w,ly+3] : la==="end" ? [lx-w,ly-7,lx,ly+3] : [lx-w/2,ly-7,lx+w/2,ly+3];
+    bx[0]=Math.max(3,bx[0]); bx[2]=Math.min(634,bx[2]);
+    placed.push(bx);
+    svg+="<text x='"+lx+"' y='"+ly+"' font-size='8' fill='#f1f6ff' font-weight='700' text-anchor='"+la+"' stroke='#081428' stroke-width='2.6' paint-order='stroke' stroke-linejoin='round'>"+c.sn+"</text>";
+  }
+  const cnt={};for(const t of S.trucks)if(!t.trip)cnt[t.loc]=(cnt[t.loc]||0)+1;
+  for(const k in cnt){
+    const c=CITIES[k];
+    svg+="<text x='"+(c.x-4)+"' y='"+(c.y-9)+"' font-size='9' fill='#a7f3d0' font-weight='700'>×"+cnt[k]+"</text>";
+  }
+  svg+="</svg>";
+  const leg="<div class='maplegend'><span>🟢 kota dengan truk siaga</span><span>🔴 kota lain</span><span>🚚 rute aktif</span><span>🛳️ = feri · <span style='opacity:.7'>garis pantai asli © Natural Earth</span></div>";
+  return svg+leg;
+}
+
+/* ================= EVENTS ================= */
+document.querySelector("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");TAB=b.dataset.tab;render();
+});
+document.addEventListener("click",e=>{
+  const el=e.target;
+  const q=sel=>el.closest(sel);
+  let n;
+  if(n=q("[data-pick]"))truckPicker(+n.dataset.pick);
+  else if(n=q("[data-accept]"))accept(+n.dataset.c,+n.dataset.accept);
+  else if(n=q("[data-assignpick]"))driverPicker(+n.dataset.assignpick);
+  else if(n=q("[data-assign]"))assignDriver(+n.dataset.assign,+n.dataset.t);
+  else if(n=q("[data-refuel]"))refuel(+n.dataset.refuel);
+  else if(n=q("[data-service]"))service(+n.dataset.service);
+  else if(n=q("[data-sell]"))sellTruck(+n.dataset.sell);
+  else if(n=q("[data-hire]"))hire();
+  else if(n=q("[data-ipo]"))claimIPO();
+  else if(n=q("[data-rename]"))renameCo();
+  else if(n=q("[data-rest]"))rest(+n.dataset.rest);
+  else if(n=q("[data-reset]")){
+    if(confirm("Yakin mulai ulang? Semua progres hilang!")){localStorage.removeItem(SKEY);S=fresh();refreshContracts();save();toast("Game direset.");render()}
+  } else if(n=q("[data-export]")){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));
+    a.download="truk-nusantara-save.json";a.click();
+  } else if(n=q("[data-buy]"))buyTruck(n.dataset.buy,n.dataset.body);
+  else if(n=q("[data-ctab]")){PTAB=n.dataset.ctab;render()}
+});
+
+/* ================= TICK ================= */
+let last=Date.now();
+setInterval(()=>{
+  const now=Date.now(),dt=(now-last)/1000;last=now;
+  const gh=dt/3; // 1 jam game = 3 detik
+  let changed=false;
+  for(const t of S.trucks){
+    if(t.trip){t.trip.t+=gh;changed=true;
+      if(t.trip.t>=t.trip.hours)arrive(t);}
+  }
+  for(const d of S.drivers){
+    const t=d.truck?truckById(d.truck):null;
+    if(!t||!t.trip){if(d.fatigue>0){d.fatigue=Math.max(0,d.fatigue-2*gh);changed=true}}
+  }
+  S.clock+=gh;
+  if(S.clock>=24){S.clock-=24;S.day++;changed=true}
+  S.cTimer+=dt;
+  if(S.cTimer>40){S.cTimer=0;
+    S.contracts.push(genContract());
+    if(S.contracts.length>6)S.contracts.shift();
+    changed=true;
+  }
+  if(changed&&(TAB==="kontrak"||TAB==="peta"))render();
+},500);
+setInterval(save,10000);
+render();
+</script>
+</body>
+</html>
